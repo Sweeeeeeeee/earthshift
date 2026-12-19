@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en" data-portal-explicit-login data-earthshift-base="{{BASE_PATH}}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#20221d">
+  <meta name="description" content="Browse Earthshift rooms or create a game.">
+  <title>Earthshift</title>
+  <link rel="stylesheet" href="{{BASE_PATH}}/earthshift.css">
+  <script defer src="{{BASE_PATH}}/earthshift.js"></script>
+  {{PORTAL_SCRIPT}}
+</head>
+<body>
+  <header class="top">
+    <div class="top-inner">
+      <div class="top-links">
+        <div data-portal-options></div>
+        <a class="brand" href="{{BASE_PATH}}/"><span class="brand-mark" aria-hidden="true">♞</span><span>Earthshift</span></a>
+      </div>
+      <div data-portal-account>{{LOGIN_LINK}}</div>
+    </div>
+  </header>
+  <main>
+    <div class="heading" id="game-heading" hidden>
+      <div>
+        <h1 id="page-title">Earthshift</h1>
+        <p id="subtitle" hidden></p>
+      </div>
+      <a class="secondary top-action" id="new-game" href="{{BASE_PATH}}/" hidden>New game</a>
+    </div>
+    <div class="workspace lobby" id="workspace">
+      <section class="playing" id="playing" aria-label="Earthshift board" hidden>
+        <div class="player" id="top-player" hidden>
+          <div class="player-details"><span class="side-dot"></span><strong></strong><div class="material" role="img" hidden></div><div class="pocket"></div></div>
+          <div class="clock" aria-label="Remaining time"></div>
+        </div>
+        <div class="board-shell">
+          <div id="board" class="board" aria-label="Board squares"></div>
+        </div>
+        <div class="player" id="bottom-player" hidden>
+          <div class="player-details"><span class="side-dot"></span><strong></strong><div class="material" role="img" hidden></div><div class="pocket"></div></div>
+          <div class="clock" aria-label="Remaining time"></div>
+        </div>
+        <div class="board-footer" id="board-footer" hidden>
+          <p id="board-status" role="status"></p>
+          <button type="button" class="quiet" id="flip">Flip board</button>
+        </div>
+        <div class="game-result" id="game-result" hidden>
+          <strong id="game-result-title"></strong>
+          <span id="game-result-reason"></span>
+        </div>
+        <p id="move-alert" class="error" role="alert" hidden></p>
+      </section>
+      <aside class="sidebar" aria-label="Game controls">
+        <section id="public-rooms" class="panel" aria-labelledby="public-rooms-title">
+          <div class="panel-heading">
+            <h1 id="public-rooms-title">Browse rooms</h1>
+            <button type="button" class="secondary" id="refresh-rooms">Refresh</button>
+          </div>
+          <p id="public-rooms-status" class="hint" role="status">Loading rooms…</p>
+          <ul id="public-room-list"></ul>
+          <form id="join-form">
+            <label for="room-input">Join with a room link</label>
+            <div class="join-input">
+              <input id="room-input" type="text" placeholder="Room link or code" spellcheck="false" autocomplete="off" required>
+              <button type="submit" class="secondary">Open</button>
+            </div>
+          </form>
+        </section>
+
+        <section id="setup" class="panel">
+          <h2>Create a game</h2>
+          <form id="create">
+            <label class="room-name-field">Room name
+              <input type="text" name="name" pattern="[a-z0-9]+" autocomplete="off" autocapitalize="none"
+                     spellcheck="false" placeholder="Automatic" title="Lowercase letters and digits only">
+            </label>
+            <fieldset>
+              <legend>Play</legend>
+              <div class="modes">
+                <label><input type="radio" name="mode" value="online" checked><span>Online</span></label>
+                <label><input type="radio" name="mode" value="local"><span>Same device</span></label>
+                <label><input type="radio" name="mode" value="computer"><span>Computer</span></label>
+                <label><input type="radio" name="mode" value="analysis"><span>Analysis</span></label>
+              </div>
+            </fieldset>
+            <label id="game-import" hidden>Import game line
+              <input type="text" name="gameLine" maxlength="12000" autocomplete="off" autocapitalize="none"
+                     spellcheck="false" placeholder="earthshift:3 …" disabled>
+            </label>
+            <label id="player-name-field"><span id="player-name-label">Your name (optional)</span>
+              <input type="text" name="playerName" maxlength="40" autocomplete="nickname">
+            </label>
+            <label id="black-name-field" hidden>Black player name (optional)
+              <input type="text" name="blackName" maxlength="40" disabled>
+            </label>
+            <fieldset id="clock-field">
+              <legend>Clock</legend>
+              <label class="switch"><input type="checkbox" name="untimed"><span>Untimed</span></label>
+              <div class="fields" id="clock-fields">
+                <label>Starting time (min)
+                  <input type="number" name="initialMinutes" min="0.01" max="180" step="any" value="10" required>
+                </label>
+                <label>Increment (sec)
+                  <input type="number" name="incrementSeconds" min="0" max="600" step="1" value="5" required>
+                </label>
+              </div>
+            </fieldset>
+            <div class="fields" id="computer-fields" hidden>
+              <label>Computer level
+                <select name="computerLevel">
+                  <option value="1">1 · Easiest</option>
+                  <option value="2">2</option>
+                  <option value="3">3</option>
+                  <option value="4">4</option>
+                  <option value="5">5</option>
+                  <option value="6" selected>6</option>
+                  <option value="7">7</option>
+                  <option value="8">8</option>
+                  <option value="9">9</option>
+                  <option value="10">10 · Strongest</option>
+                </select>
+              </label>
+            </div>
+            <fieldset class="room-settings">
+              <legend>Room settings</legend>
+              <label class="switch" id="visibility-field"><input type="checkbox" name="private"><span>Private room</span></label>
+              <label class="switch"><input type="checkbox" name="showLegalMoves" checked><span>Show possible moves</span></label>
+              <label class="limit-field">Allowed illegal moves per side
+                <input type="number" name="illegalMoveLimit" min="-1" max="99" step="1" value="-1" required aria-describedby="limit-note">
+                <small id="limit-note">-1 for unlimited. Exceeding the allowance loses.</small>
+              </label>
+            </fieldset>
+            <button type="submit" class="primary" id="create-button">Create room</button>
+          </form>
+        </section>
+
+        <section id="room-panel" class="panel" hidden>
+          <div class="panel-heading">
+            <h2 id="room-title">Game</h2>
+            <span class="tag" id="time-label"></span>
+          </div>
+          <div id="invite" hidden>
+            <div class="join-input">
+              <input id="invite-url" aria-label="Room link" readonly>
+              <button type="button" class="secondary" id="copy">Copy link</button>
+            </div>
+            <label id="join-name-field" hidden>Your name (optional)
+              <input id="join-name" type="text" maxlength="40" autocomplete="nickname">
+            </label>
+            <button type="button" class="primary" id="join" hidden>Join game</button>
+          </div>
+          <p class="hint" id="room-message" hidden></p>
+          <details class="room-summary">
+            <summary>Room settings</summary>
+            <dl>
+              <dt>Visibility</dt><dd id="room-visibility"></dd>
+              <dt>Possible moves</dt><dd id="show-moves-setting"></dd>
+              <dt>Allowed illegal moves</dt><dd id="illegal-limit-setting"></dd>
+              <dt>Illegal attempts</dt><dd id="illegal-attempts"></dd>
+            </dl>
+            <label class="switch" id="room-privacy-label" hidden>
+              <input type="checkbox" id="room-privacy"><span>Private room</span>
+            </label>
+          </details>
+          <div class="record">
+            <div class="record-head"><h3>Moves</h3><span id="move-total"></span></div>
+            <div id="history" class="history"></div>
+            <div class="record-actions">
+              <button type="button" class="secondary" id="previous" aria-label="Previous position">←</button>
+              <button type="button" class="secondary" id="next" aria-label="Next position">→</button>
+              <button type="button" class="secondary" id="live">Back to game</button>
+            </div>
+            <details id="game-export" class="room-summary">
+              <summary>Game line</summary>
+              <div class="join-input">
+                <input id="game-line" type="text" aria-label="Earthshift game line" readonly>
+                <button type="button" class="secondary" id="copy-game">Copy game</button>
+              </div>
+            </details>
+          </div>
+          <div class="room-actions">
+            <button type="button" class="quiet" id="undo" hidden>Undo move</button>
+            <button type="button" class="quiet" id="resign" hidden>Resign</button>
+          </div>
+        </section>
+
+        <section id="analysis-panel" class="panel analysis" hidden>
+          <div class="panel-heading">
+            <h2>Engine analysis</h2>
+            <label class="switch"><input type="checkbox" id="analysis-switch"><span>Analysis</span></label>
+          </div>
+          <div id="analysis-content" hidden>
+            <p id="engine-status" class="hint" role="status"></p>
+            <div id="evaluation" class="evaluation" hidden>
+              <div class="eval-track"><div id="eval-fill"></div></div>
+              <span id="eval-score"></span>
+            </div>
+            <div id="analysis-lines"></div>
+          </div>
+        </section>
+
+        <p id="error" class="error" role="alert" hidden></p>
+      </aside>
+    </div>
+  </main>
+  <dialog id="promotion-dialog">
+    <form method="dialog">
+      <h2>Promote pawn</h2>
+      <div id="promotion-options"></div>
+      <button value="" class="quiet">Cancel</button>
+    </form>
+  </dialog>
+  <dialog id="resign-dialog">
+    <form method="dialog">
+      <h2>Resign this game?</h2>
+      <p>Your opponent wins.</p>
+      <div class="dialog-actions">
+        <button value="" class="secondary">Keep playing</button>
+        <button value="resign" class="primary">Resign</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="game-over-dialog" aria-labelledby="game-over-title" aria-describedby="game-over-reason">
+    <form method="dialog">
+      <h2 id="game-over-title"></h2>
+      <p id="game-over-reason"></p>
+      <div class="dialog-actions">
+        <button class="primary" autofocus>Review game</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>

@@ -1,0 +1,13 @@
+**
+!Dockerfile
+!requirements.txt
+!*.py
+!earth_model.json
+!native/
+!native/*.hpp
+!native/*.cpp
+!site/
+!site/*.html
+!site/*.js
+!site/*.css
+!site/*.png
