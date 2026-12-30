@@ -4,6 +4,7 @@
 __pycache__/
 *.pyc
 /libearth.so
+/libblaze.so
 /data/
 *.sqlite3
 *.sqlite3-shm

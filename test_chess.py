@@ -354,13 +354,37 @@ class RoomTests(unittest.TestCase):
         self.assertTrue(past['computerTurn'])
         self.assertFalse(past['canMove'])
 
+    def test_blaze_selection_and_budget(self):
+        board, _ = game.replay('earthshift', (), 3)
+        with patch.object(game.native_engine, 'ENGINE', object()) as legacy, \
+                patch.object(game.native_engine, 'BLAZE', object()) as blaze, \
+                patch.object(game.native_engine, 'search', return_value=(1, [])) as searcher:
+            for level in (None, 10, 11, 12, 13, 14, 15):
+                game.analysis(board, computer_level=level)
+                args = searcher.call_args.kwargs
+                if level and level > 10:
+                    self.assertIs(args['engine'], blaze)
+                    self.assertAlmostEqual(args['seconds'] * 2, game.COMPUTER_LEVELS[level - 6][0])
+                    self.assertEqual((args['max_depth'], args['lines']), (level + 5, 1))
+                else:
+                    self.assertIs(args['engine'], legacy)
+
+    def test_blaze_requires_earthshift_and_native_library(self):
+        settings = dict(mode='computer', variant='standard', clock='none', computerLevel=11)
+        with self.assertRaises(RequestError):
+            self.store.create(settings, self.start)
+        with patch.object(game.native_engine, 'BLAZE', None), self.assertRaises(RequestError):
+            self.store.create(dict(settings, variant='earthshift'), self.start)
+
+    @patch.object(game.native_engine, 'ENGINE', object())
+    @patch.object(game.native_engine, 'BLAZE', object())
     def test_computer_levels_are_validated_persisted_and_defaulted(self):
         settings = dict(mode='computer', variant='earthshift', clock='none')
-        for level in (1, 10):
+        for level in (1, 10, 11, 12, 13, 14, 15):
             room, token = self.store.create(dict(settings, computerLevel=level), self.start)
             saved = self.store.load(room['id'], self.start)
             self.assertEqual(translated_view(saved, token, self.start)['computerLevel'], level)
-        for invalid in (0, 11, False, '10', 2.5, None):
+        for invalid in (0, 16, False, '10', 2.5, None):
             with self.assertRaises(RequestError):
                 self.store.create(dict(settings, computerLevel=invalid), self.start)
         del saved['computerLevel']

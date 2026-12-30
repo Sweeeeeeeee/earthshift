@@ -36,6 +36,9 @@ COMPUTER_LEVELS = (
     (0.020, 2, 3, 230), (0.029, 3, 3, 180), (0.041, 4, 3, 135),
     (0.055, 5, 3, 100), (0.075, 6, 3, 75), (0.100, 7, 3, 50),
     (0.135, 8, 2, 30), (0.182, 9, 1, 0), (0.246, 10, 1, 0), (0.332, 11, 1, 0),
+    # Blaze gets half the per-move search budget of the opponent five levels below.
+    (0.050, 16, 1, 0), (0.0675, 17, 1, 0), (0.091, 18, 1, 0),
+    (0.123, 19, 1, 0), (0.166, 20, 1, 0),
 )
 LEGACY_COMPUTER_LEVELS = (
     (0.055, 2, 5, 230), (0.085, 2, 5, 180), (0.12, 3, 4, 135),
@@ -159,6 +162,9 @@ def board_view(board):
 def analysis(board, *, computer_level=None, repetitions=None, history=None):
     native = isinstance(board, Position) and board.rules == 3 and native_engine.ENGINE is not None
     levels = COMPUTER_LEVELS if native else LEGACY_COMPUTER_LEVELS
+    blaze = computer_level is not None and computer_level > len(LEGACY_COMPUTER_LEVELS)
+    if blaze and (not native or native_engine.BLAZE is None):
+        raise EngineBusy('This level requires the Blaze engine and current Earthshift rules.')
     analysis_profile = (0.62, 12, 3, 0) if native else (2.20, 10, 3, 0)
     profile = levels[computer_level - 1] if computer_level is not None else analysis_profile
     seconds, depth_limit, count, _ = profile
@@ -171,7 +177,8 @@ def analysis(board, *, computer_level=None, repetitions=None, history=None):
     try:
         if native:
             depth, lines = native_engine.search(board, seconds=seconds, max_depth=depth_limit,
-                                                lines=count, repetitions=repetitions)
+                                                lines=count, repetitions=repetitions,
+                                                engine=native_engine.BLAZE if blaze else native_engine.ENGINE)
             return earth_analysis(board, depth, lines, engine='Earthshift native')
         if isinstance(board, Position):
             depth, lines = earth_engine.search(board, seconds=seconds, max_depth=depth_limit,

@@ -5,3 +5,22 @@ This engine implements the current Earthshift rule version. It shares the live E
 From the repository root, install the pinned Python dependencies, then run `python native/generate.py` whenever the room geometry or base model changes. Build with the included Dockerfile, or build `libearth.so` locally with a C++20 compiler and keep it beside `native_engine.py`.
 
 The checked-in model and generated tables are ready to build. To train a candidate, see `python train_earth.py --help`. Write the candidate to a separate file, compare it against the current engine, and replace `earth_model.json` only when ready to regenerate the tables and rebuild.
+
+## Levels 11–15
+
+Blaze is a separate Earthshift search engine with trained evaluation weights embedded in `blaze_board.hpp`. The two engines share the board geometry in `tables.hpp`. Levels 1–10 and analysis still use the original engine. Docker builds and requires both libraries. For a local Linux build run these commands from the game directory.
+
+```sh
+g++ -std=c++20 -O3 -shared -fPIC native/native.cpp -o libearth.so
+g++ -std=c++20 -O3 -shared -fPIC -fno-gnu-unique native/blaze.cpp -o libblaze.so
+```
+
+Each row reports 100 benchmark games from 50 openings with colors reversed. Budgets are per move. The native benchmark used host CPU optimizations. Docker uses portable builds, so results and achieved depths can vary by machine.
+
+| Levels | Budget in ms | Depth caps | Wins | Draws | Losses | Points |
+|---|---|---|---:|---:|---:|---:|
+| 11 vs 6 | 50 / 100 | 16 / 7 | 97 | 2 | 1 | 98 |
+| 12 vs 7 | 67.5 / 135 | 17 / 8 | 98 | 1 | 1 | 98.5 |
+| 13 vs 8 | 91 / 182 | 18 / 9 | 94 | 5 | 1 | 96.5 |
+| 14 vs 9 | 123 / 246 | 19 / 10 | 99 | 1 | 0 | 99.5 |
+| 15 vs 10 | 166 / 332 | 20 / 11 | 97 | 2 | 1 | 98 |

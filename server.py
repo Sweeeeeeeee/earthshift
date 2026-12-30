@@ -363,7 +363,12 @@ class Store:
         rules, moves, result = imported if imported is not None else (3, [], None)
         level = data.get('computerLevel', game.DEFAULT_COMPUTER_LEVEL) if mode == 'computer' else None
         if mode == 'computer' and (type(level) is not int or not 1 <= level <= len(game.COMPUTER_LEVELS)):
-            fail(400, 'Choose a computer level from 1 to 10.')
+            fail(400, f'Choose a computer level from 1 to {len(game.COMPUTER_LEVELS)}.')
+        if level is not None and level > len(game.LEGACY_COMPUTER_LEVELS):
+            if variant != 'earthshift':
+                fail(400, 'Levels above 10 require Earthshift.')
+            if game.native_engine.BLAZE is None or game.native_engine.ENGINE is None:
+                fail(503, 'This level requires both native Earthshift engines.')
         if clock == 'custom':
             initial, increment = data.get('initialSeconds'), data.get('incrementSeconds')
             if (type(initial) is not int or not 1 <= initial <= 10_800
@@ -851,7 +856,8 @@ def main():
     parser.add_argument('--db', default='/data/rooms.sqlite3')
     args = parser.parse_args()
     earth_engine.weights_from_disk()
-    if os.environ.get('EARTHSHIFT_REQUIRE_NATIVE') == '1' and game.native_engine.ENGINE is None:
+    if os.environ.get('EARTHSHIFT_REQUIRE_NATIVE') == '1' and (
+            game.native_engine.ENGINE is None or game.native_engine.BLAZE is None):
         raise SystemExit('The native Earthshift library is missing.')
     for executable in (game.STOCKFISH, game.FAIRY):
         if not os.access(executable, os.X_OK):

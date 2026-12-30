@@ -2,7 +2,7 @@
 
 Earthshift is chess on two offset board halves. A move onto an empty space outside either half passes through a portal to the mirrored square on the same rank. Pieces follow their ordinary movement, and occupied squares block sliding paths. The room keeps its rules version so recorded games can be replayed.
 
-Play online, on one device, or against ten computer levels. Public rooms can be browsed and watched. Private rooms support invited play. Rooms include player names, custom clocks, legal-move settings, illegal-move limits, captured material, and game results. Same-device and computer games support takebacks. Analysis shows evaluations, best moves, and variations. Import and export use a single line of Earthshift moves.
+Play online, on one device, or against fifteen computer levels. Public rooms can be browsed and watched. Private rooms support invited play. Rooms include player names, custom clocks, legal-move settings, illegal-move limits, captured material, and game results. Same-device and computer games support takebacks. Analysis shows evaluations, best moves, and variations. Import and export use a single line of Earthshift moves.
 
 ## Run locally
 

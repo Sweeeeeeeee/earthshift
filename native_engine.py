@@ -33,6 +33,7 @@ def load(path=None):
 
 
 ENGINE = load()
+BLAZE = load(Path(__file__).with_name('libblaze.so'))
 
 
 def inputs(pieces, turn, rights, ep, halfmoves=0):
@@ -50,14 +51,15 @@ def move_key(encoded):
     return origin + chess.square_name(entry) + suffix + '~' + chess.square_name(target)
 
 
-def search(position, *, seconds, max_depth, lines, repetitions=None):
+def search(position, *, seconds, max_depth, lines, repetitions=None, engine=None):
+    engine = ENGINE if engine is None else engine
     prior = []
     for (pieces, turn, rights, ep), visits in (repetitions or {}).items():
         if visits:
-            key = ENGINE.earth_hash(*inputs(pieces, turn, rights, ep))
+            key = engine.earth_hash(*inputs(pieces, turn, rights, ep))
             prior.extend([key] * min(visits, 3))
     if not prior:
-        prior.append(ENGINE.earth_hash(*inputs(*position.repetition_key())))
+        prior.append(engine.earth_hash(*inputs(*position.repetition_key())))
     history = (C.c_uint64 * len(prior))(*prior)
     banned = (C.c_uint32 * lines)()
     root = inputs(position.pieces, position.turn, position.rights, position.ep, position.halfmoves)
@@ -71,7 +73,7 @@ def search(position, *, seconds, max_depth, lines, repetitions=None):
         else:
             remaining /= lines - index
         result = SearchResult()
-        ENGINE.earth_search_variation(*root, history, len(prior), max_depth, remaining,
+        engine.earth_search_variation(*root, history, len(prior), max_depth, remaining,
                                       banned, index, C.byref(result))
         if not result.length:
             break

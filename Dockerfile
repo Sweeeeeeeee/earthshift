@@ -3,6 +3,7 @@ WORKDIR /native
 RUN apt-get update && apt-get install -y --no-install-recommends g++ && rm -rf /var/lib/apt/lists/*
 COPY native/ ./
 RUN g++ -std=c++20 -O3 -shared -fPIC native.cpp -o libearth.so
+RUN g++ -std=c++20 -O3 -shared -fPIC -fno-gnu-unique blaze.cpp -o libblaze.so
 
 FROM python:3.13-slim-trixie
 
@@ -16,7 +17,7 @@ RUN apt-get update \
 COPY requirements.txt .
 RUN pip install --no-cache-dir --require-hashes -r requirements.txt
 COPY server.py game.py earthshift.py earth_engine.py earth_model.json native_engine.py ./
-COPY --from=native-build /native/libearth.so ./
+COPY --from=native-build /native/libearth.so /native/libblaze.so ./
 COPY site/ ./site/
 RUN chmod 0444 *.py earth_model.json site/* && chmod 0555 site
 USER nobody
